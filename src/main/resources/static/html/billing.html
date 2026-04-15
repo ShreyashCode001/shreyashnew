@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Billing - Hospital Management</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <h1>💰 Billing Module</h1>
+  </header>
+
+  <section class="form-section">
+    <h2>Generate Bill</h2>
+    <form id="billForm">
+      <input type="number" id="patientId" placeholder="Patient ID" required>
+      <input type="number" id="amount" placeholder="Amount" required>
+      <select id="status">
+        <option value="Pending">Pending</option>
+        <option value="Paid">Paid</option>
+      </select>
+      <button type="submit">Generate Bill</button>
+    </form>
+  </section>
+
+  <section class="list-section">
+    <h2>All Bills</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Patient ID</th>
+          <th>Amount</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="billList"></tbody>
+    </table>
+  </section>
+
+  <script>
+    const form = document.getElementById("billForm");
+    const list = document.getElementById("billList");
+
+    async function loadBills() {
+      const res = await fetch("http://localhost:8080/api/bills");
+      const data = await res.json();
+      list.innerHTML = data.map(b => `
+        <tr>
+          <td>${b.id}</td>
+          <td>${b.patientId}</td>
+          <td>${b.amount}</td>
+          <td>${b.status}</td>
+          <td>
+            ${b.status === "Pending" ? 
+              `<button onclick="markPaid(${b.id})">Mark Paid</button>` : 
+              `<span>✅ Paid</span>`
+            }
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const bill = {
+        patientId: form.patientId.value,
+        amount: form.amount.value,
+        status: form.status.value,
+      };
+      await fetch("http://localhost:8080/api/bills", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(bill),
+      });
+      form.reset();
+      loadBills();
+    });
+
+    async function markPaid(id) {
+      await fetch(`http://localhost:8080/api/bills/${id}?status=Paid`, {
+        method: "PUT",
+      });
+      loadBills();
+    }
+
+    loadBills();
+  </script>
+</body>
+</html>

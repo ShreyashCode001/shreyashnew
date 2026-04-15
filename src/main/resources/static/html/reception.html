@@ -1,0 +1,54 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Reception - HMS</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <h1>Reception Module</h1>
+
+  <form id="patientForm">
+    <input type="text" id="name" placeholder="Patient Name" required>
+    <input type="number" id="age" placeholder="Age" required>
+    <input type="text" id="gender" placeholder="Gender" required>
+    <input type="text" id="address" placeholder="Address" required>
+    <input type="text" id="phone" placeholder="Phone" required>
+    <button type="submit">Register Patient</button>
+  </form>
+
+  <ul id="patientList"></ul>
+
+  <script>
+    const form = document.getElementById("patientForm");
+    const list = document.getElementById("patientList");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const patient = {
+        name: form.name.value,
+        age: form.age.value,
+        gender: form.gender.value,
+        address: form.address.value,
+        phone: form.phone.value,
+      };
+
+      await fetch("http://localhost:8080/api/reception/patients", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(patient),
+      });
+      loadPatients();
+    });
+
+    async function loadPatients() {
+      const res = await fetch("http://localhost:8080/api/reception/patients");
+      const data = await res.json();
+      list.innerHTML = data.map(p => `<li>${p.name} (${p.age})</li>`).join("");
+    }
+
+    loadPatients();
+  </script>
+</body>
+</html>

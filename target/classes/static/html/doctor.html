@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Doctor Management - Hospital System</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <h1>👨‍⚕️ Doctor Management</h1>
+  </header>
+
+  <section class="form-section">
+    <h2>Add New Doctor</h2>
+    <form id="doctorForm">
+      <input type="text" id="name" placeholder="Doctor Name" required>
+      <input type="text" id="specialization" placeholder="Specialization" required>
+      <input type="text" id="phone" placeholder="Phone Number" required>
+      <input type="email" id="email" placeholder="Email Address" required>
+      <button type="submit">Add Doctor</button>
+    </form>
+  </section>
+
+  <section class="list-section">
+    <h2>All Doctors</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+          <th>Specialization</th>
+          <th>Phone</th>
+          <th>Email</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="doctorList"></tbody>
+    </table>
+  </section>
+
+  <script>
+    const form = document.getElementById("doctorForm");
+    const list = document.getElementById("doctorList");
+
+    async function loadDoctors() {
+      const res = await fetch("http://localhost:8080/api/doctors");
+      const data = await res.json();
+      list.innerHTML = data.map(d => `
+        <tr>
+          <td>${d.id}</td>
+          <td>${d.name}</td>
+          <td>${d.specialization}</td>
+          <td>${d.phone}</td>
+          <td>${d.email}</td>
+          <td><button onclick="deleteDoctor(${d.id})">Delete</button></td>
+        </tr>
+      `).join("");
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const doctor = {
+        name: form.name.value,
+        specialization: form.specialization.value,
+        phone: form.phone.value,
+        email: form.email.value,
+      };
+      await fetch("http://localhost:8080/api/doctors", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(doctor),
+      });
+      form.reset();
+      loadDoctors();
+    });
+
+    async function deleteDoctor(id) {
+      await fetch(`http://localhost:8080/api/doctors/${id}`, { method: "DELETE" });
+      loadDoctors();
+    }
+
+    loadDoctors();
+  </script>
+</body>
+</html>
